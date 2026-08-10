@@ -1,5 +1,6 @@
 import streamlit as st
 import yfinance as yf
+import plotly.graph_objects as go
 
 st.title("Financial Market Analytics Dashboard")
 st.write("Market data and analysis will appear here.")
@@ -23,6 +24,19 @@ if user_input:
         col2.metric("One-year high", f"${year_high:.2f}")
         col3.metric("One-year low", f"${year_low:.2f}")
         col4.metric("One-year return", f"{year_return:.2f}%")
+
+        fig = go.Figure()
+
+        fig.add_trace(
+            go.Scatter(
+                x=data.index,
+                y=data["Close"],
+                mode="lines",
+                name="Closing Price"
+            )
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
 
         st.dataframe(data)
     else:
