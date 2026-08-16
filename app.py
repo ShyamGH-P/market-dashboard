@@ -1,6 +1,7 @@
 import streamlit as st
 import yfinance as yf
 import plotly.graph_objects as go
+import math
 
 st.title("Financial Market Analytics Dashboard")
 st.write("Market data and analysis will appear here.")
@@ -28,6 +29,9 @@ if user_input:
         currency_display = "pence" if currency == "GBp" else currency
         data["MA20"] = data["Close"].rolling(window=20).mean() 
         data["MA50"] = data["Close"].rolling(window=50).mean()
+        data["Daily Return"] = data["Close"].pct_change()
+        daily_volatility = data["Daily Return"].std()
+        annualised_volatility = daily_volatility * math.sqrt(252)
 
         if currency == "GBp":
             latest_close_display = f"{latest_close:.2f}p"
@@ -47,12 +51,13 @@ if user_input:
             period_high_display = f"{currency_symbol}{period_high:.2f}"
             period_low_display = f"{currency_symbol}{period_low:.2f}"
 
-        col1, col2, col3, col4 = st.columns(4)
+        col1, col2, col3, col4, col5 = st.columns(5)
 
         col1.metric("Latest close", latest_close_display)
         col2.metric(f"{selected_period} high", period_high_display)
         col3.metric(f"{selected_period} low", period_low_display)
         col4.metric(f"{selected_period} return", f"{period_return:.2f}%")
+        col5.metric("Annualised volatility", f"{annualised_volatility*100:.2f}%")
 
         fig = go.Figure()
 
