@@ -19,6 +19,8 @@ if user_input:
         year_return = (latest_close - first_close) / first_close * 100
         currency = ticker.fast_info["currency"]
         currency_display = "pence" if currency == "GBp" else currency
+        data["MA20"] = data["Close"].rolling(window=20).mean() 
+        data["MA50"] = data["Close"].rolling(window=50).mean()
 
         if currency == "GBp":
             latest_close_display = f"{latest_close:.2f}p"
@@ -53,6 +55,24 @@ if user_input:
                 y=data["Close"],
                 mode="lines",
                 name="Closing Price"
+            )
+        )
+
+        fig.add_trace(
+            go.Scatter(
+                x=data.index,
+                y=data["MA20"],
+                mode="lines",
+                name="20-Day Moving Average"
+            )
+        )
+
+        fig.add_trace(
+            go.Scatter(
+                x=data.index,
+                y=data["MA50"],
+                mode="lines",
+                name="50-Day Moving Average"
             )
         )
 
