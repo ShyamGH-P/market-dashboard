@@ -32,6 +32,9 @@ if user_input:
         data["Daily Return"] = data["Close"].pct_change()
         daily_volatility = data["Daily Return"].std()
         annualised_volatility = daily_volatility * math.sqrt(252)
+        average_volume = data["Volume"].mean()
+        latest_volume = data["Volume"].iloc[-1]
+        volume_ratio = latest_volume/average_volume
 
         if currency == "GBp":
             latest_close_display = f"{latest_close:.2f}p"
@@ -97,6 +100,32 @@ if user_input:
         )
 
         st.plotly_chart(fig, use_container_width=True)
+
+        st.subheader("Trading Activity")
+
+        col6, col7, col8 = st.columns(3)
+
+        col6.metric("Latest Volume",f"{latest_volume/1000000:.2f}M")
+        col7.metric("Average Daily Average",f"{average_volume/1000000:.2f}M")
+        col8.metric("Relative Volume",f"{volume_ratio:.2f}x")
+
+        fig2 = go.Figure()
+
+        fig2.add_trace(
+            go.Bar(
+                x = data.index,
+                y = data["Volume"],
+                name = "Trading Volume",
+            )
+        )
+
+        fig2.update_layout(
+                    title = f"{user_input} Trading Volume - {selected_period}",
+                    xaxis_title = "Date",
+                    yaxis_title = "Shares Traded"
+                )
+
+        st.plotly_chart(fig2, use_container_width=True)
 
         st.dataframe(data)
     else:
