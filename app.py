@@ -1,7 +1,8 @@
 import streamlit as st
 import yfinance as yf
-import plotly.graph_objects as go
-import math
+from utils import format_price
+from analytics import calculate_metrics
+from charts import create_volume_chart, create_price_chart
 
 st.title("Financial Market Analytics Dashboard")
 st.write("Market data and analysis will appear here.")
@@ -14,100 +15,6 @@ period_options = {
 "1 Year": "1y"}
 selected_period = st.selectbox("Please select a time range", period_options.keys(), index=3)
 time_range = period_options[selected_period]
-
-def format_price(price, currency):
-    if currency == "GBp":
-        return f"{price:.2f}p"
-    currency_symbols = {
-        "USD" : "$",
-        "GBP" : "£",
-        "EUR" : "€",
-        }
-    currency_symbol = currency_symbols.get(currency, currency + " ")
-    return f"{currency_symbol}{price:.2f}"
-
-def calculate_metrics(data):
-    latest_close = data["Close"].iloc[-1]
-    first_close = data["Close"].iloc[0]
-    period_high = data["High"].max()
-    period_low = data["Low"].min()
-    period_return = (latest_close - first_close) / first_close * 100
-
-    daily_returns = data["Close"].pct_change()
-    daily_volatility = daily_returns.std()
-    annualised_volatility = daily_volatility * math.sqrt(252)
-
-    average_volume = data["Volume"].mean()
-    latest_volume = data["Volume"].iloc[-1]
-    volume_ratio = latest_volume/average_volume
-
-    return {
-        "latest_close": latest_close,
-        "period_high": period_high,
-        "period_low": period_low,
-        "period_return": period_return,
-        "annualised_volatility": annualised_volatility,
-        "average_volume": average_volume,
-        "latest_volume": latest_volume,
-        "volume_ratio": volume_ratio
-    }
-
-def create_price_chart(data, user_input, selected_period, currency_display):
-    fig = go.Figure()
-
-    fig.add_trace(
-                go.Scatter(
-                    x=data.index,
-                    y=data["Close"],
-                    mode="lines",
-                    name="Closing Price"
-                )
-            )
-    if len(data) >= 20:
-        fig.add_trace(
-                    go.Scatter(
-                        x=data.index,
-                        y=data["MA20"],
-                        mode="lines",
-                        name="20-Day Moving Average"
-                    )
-                )
-    
-    if len(data) >= 50:
-        fig.add_trace(
-                    go.Scatter(
-                        x=data.index,
-                        y=data["MA50"],
-                        mode="lines",
-                        name="50-Day Moving Average"
-                    )
-                )
-    
-    fig.update_layout(
-            title = f"{user_input} Closing Price - {selected_period}",
-            xaxis_title = "Date",
-            yaxis_title = f"Price ({currency_display})"
-            )
-    
-    return fig
-
-def create_volume_chart(data, user_input, selected_period):
-    fig2 = go.Figure()
-    
-    fig2.add_trace(
-        go.Bar(
-            x = data.index,
-            y = data["Volume"],
-            name = "Trading Volume",
-        )
-    )
-    
-    fig2.update_layout(
-                title = f"{user_input} Trading Volume - {selected_period}",
-                xaxis_title = "Date",
-                yaxis_title = "Shares Traded"
-    )
-    return fig2
 
 if user_input:
     ticker = yf.Ticker(user_input)
@@ -151,8 +58,8 @@ if user_input:
 
         col6, col7, col8 = st.columns(3)
 
-        col6.metric("Latest Volume",f"{latest_volume/1000000:.2f}M")
-        col7.metric("Average Daily Volume",f"{average_volume/1000000:.2f}M")
+        col6.metric("Latest Volume",f"{latest_volume/1_000_000:.2f}M")
+        col7.metric("Average Daily Volume",f"{average_volume/1_000_000:.2f}M")
         col8.metric("Relative Volume",f"{volume_ratio:.2f}x")
 
         fig2 = create_volume_chart(data, user_input, selected_period)
