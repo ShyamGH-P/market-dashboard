@@ -56,3 +56,33 @@ def create_volume_chart(data, user_input, selected_period):
                 yaxis_title = "Shares Traded"
     )
     return fig
+
+def create_comparison_chart(primary_dates, comparison_dates, normalised_primary, 
+                            normalised_comparison, primary_ticker, comparison_ticker, selected_period):
+    fig = go.Figure()
+
+    fig.add_trace(
+        go.Scatter(
+            x = primary_dates,
+            y = normalised_primary,
+            mode = "lines",
+            name = f"{primary_ticker}"
+        )
+    )
+
+    fig.add_trace(
+            go.Scatter(
+                x = comparison_dates,
+                y = normalised_comparison,
+                mode = "lines",
+                name = f"{comparison_ticker}"
+            )
+        )
+
+    fig.update_layout(
+        title = f"{primary_ticker} vs {comparison_ticker} - {selected_period}",
+        xaxis_title = "Date",
+        yaxis_title = "Performance (Start = 100)"
+    )
+
+    return fig

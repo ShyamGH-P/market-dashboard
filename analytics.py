@@ -11,9 +11,16 @@ def calculate_metrics(data):
     daily_volatility = daily_returns.std()
     annualised_volatility = daily_volatility * math.sqrt(252)
 
-    average_volume = data["Volume"].mean()
-    latest_volume = data["Volume"].iloc[-1]
-    volume_ratio = latest_volume / average_volume
+    valid_volume = data["Volume"].dropna()
+
+    if not valid_volume.empty:
+        average_volume = valid_volume.mean()
+        latest_volume = valid_volume.iloc[-1]
+        volume_ratio = latest_volume / average_volume
+    else:
+        average_volume = 0
+        latest_volume = 0
+        volume_ratio = 0
 
     return {
         "latest_close": latest_close,
@@ -25,3 +32,7 @@ def calculate_metrics(data):
         "latest_volume": latest_volume,
         "volume_ratio": volume_ratio
     }
+
+def normalise_prices(data):
+    first_close = data["Close"].iloc[0]
+    return ((data["Close"]/first_close) * 100)

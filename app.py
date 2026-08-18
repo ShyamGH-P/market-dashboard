@@ -1,8 +1,8 @@
 import streamlit as st
 import yfinance as yf
 from utils import format_price
-from analytics import calculate_metrics
-from charts import create_volume_chart, create_price_chart
+from analytics import calculate_metrics, normalise_prices
+from charts import create_volume_chart, create_price_chart, create_comparison_chart
 
 st.title("Financial Market Analytics Dashboard")
 st.write("Market data and analysis will appear here.")
@@ -16,9 +16,13 @@ period_options = {
 selected_period = st.selectbox("Please select a time range", period_options.keys(), index=3)
 time_range = period_options[selected_period]
 
+comparison_ticker = st.text_input("Compare against (optional):", "").strip().upper()
+
+
 if user_input:
     ticker = yf.Ticker(user_input)
     data = ticker.history(period = time_range)
+    data = data.dropna(subset = ["Close"]).copy()
 
     if not data.empty:
         currency = ticker.fast_info["currency"]
@@ -53,6 +57,21 @@ if user_input:
         fig = create_price_chart(data, user_input, selected_period, currency_display)
 
         st.plotly_chart(fig, use_container_width=True)
+
+        if comparison_ticker:
+                    ticker2 = yf.Ticker(comparison_ticker)
+                    data2 = ticker2.history(period = time_range)
+                    data2 = data2.dropna(subset = ["Close"]).copy()
+
+                    if not data2.empty:
+                        normalised_primary = normalise_prices(data)
+                        normalised_comparison = normalise_prices(data2)
+        
+                        comparison_fig = create_comparison_chart(data.index, data2.index, normalised_primary, normalised_comparison,
+                                                user_input, comparison_ticker, selected_period)
+                        st.plotly_chart(comparison_fig, use_container_width=True)
+                    else:
+                        st.error(f"No data found for {comparison_ticker}. Please enter a valid stock ticker.")
 
         st.subheader("Trading Activity")
 
