@@ -5,7 +5,7 @@ def calculate_metrics(data):
     first_close = data["Close"].iloc[0]
     period_high = data["High"].max()
     period_low = data["Low"].min()
-    period_return = (latest_close - first_close) / first_close * 100
+    period_return = calculate_period_return(data)
 
     daily_returns = data["Close"].pct_change()
     daily_volatility = daily_returns.std()
@@ -36,3 +36,6 @@ def calculate_metrics(data):
 def normalise_prices(data):
     first_close = data["Close"].iloc[0]
     return ((data["Close"]/first_close) * 100)
+
+def calculate_period_return(data):
+    return (data["Close"].iloc[-1] - data["Close"].iloc[0]) / data["Close"].iloc[0] * 100

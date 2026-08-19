@@ -1,7 +1,7 @@
 import streamlit as st
 import yfinance as yf
 from utils import format_price
-from analytics import calculate_metrics, normalise_prices
+from analytics import calculate_metrics, normalise_prices, calculate_period_return
 from charts import create_volume_chart, create_price_chart, create_comparison_chart
 
 st.title("Financial Market Analytics Dashboard")
@@ -64,6 +64,30 @@ if user_input:
                     data2 = data2.dropna(subset = ["Close"]).copy()
 
                     if not data2.empty:
+                        st.subheader(f"Performance Comparison between {user_input} and {comparison_ticker}")
+
+                        primary_return = calculate_period_return(data)
+                        comparison_return = calculate_period_return(data2)
+
+                        return_difference = primary_return - comparison_return
+
+                        if round(primary_return,2) > round(comparison_return,2):
+                            outperformer = user_input
+                        elif round(comparison_return,2) > round(primary_return,2):
+                            outperformer = comparison_ticker
+                        else:
+                            outperformer = None
+
+                        col9,col10,col11 = st.columns(3)
+
+                        col9.metric(f"{user_input} Return", f"{primary_return:.2f}%")
+                        col10.metric(f"{comparison_ticker} Return", f"{comparison_return:.2f}%")
+
+                        if outperformer is None:
+                            col11.metric("Outperformance", "Tie")
+                        else:
+                             col11.metric("Outperformance", f"{outperformer} +{abs(return_difference):.2f}pp")
+
                         normalised_primary = normalise_prices(data)
                         normalised_comparison = normalise_prices(data2)
         
