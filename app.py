@@ -1,8 +1,8 @@
 import streamlit as st
-import yfinance as yf
 from utils import format_price
 from analytics import calculate_metrics, normalise_prices, calculate_period_return
 from charts import create_volume_chart, create_price_chart, create_comparison_chart
+from data import get_stock_data
 
 st.title("Financial Market Analytics Dashboard")
 st.write("Market data and analysis will appear here.")
@@ -20,12 +20,9 @@ comparison_ticker = st.text_input("Compare against (optional):", "").strip().upp
 
 
 if user_input:
-    ticker = yf.Ticker(user_input)
-    data = ticker.history(period = time_range)
-    data = data.dropna(subset = ["Close"]).copy()
+    data,currency = get_stock_data(user_input, time_range)
 
     if not data.empty:
-        currency = ticker.fast_info["currency"]
         currency_display = "pence" if currency == "GBp" else currency
 
         data["MA20"] = data["Close"].rolling(window=20).mean() 
@@ -59,43 +56,41 @@ if user_input:
         st.plotly_chart(fig, use_container_width=True)
 
         if comparison_ticker:
-                    ticker2 = yf.Ticker(comparison_ticker)
-                    data2 = ticker2.history(period = time_range)
-                    data2 = data2.dropna(subset = ["Close"]).copy()
+            data2,_ = get_stock_data(comparison_ticker, time_range)
 
-                    if not data2.empty:
-                        st.subheader(f"Performance Comparison between {user_input} and {comparison_ticker}")
+            if not data2.empty:
+                st.subheader(f"Performance Comparison between {user_input} and {comparison_ticker}")
 
-                        primary_return = calculate_period_return(data)
-                        comparison_return = calculate_period_return(data2)
+                primary_return = calculate_period_return(data)
+                comparison_return = calculate_period_return(data2)
 
-                        return_difference = primary_return - comparison_return
+                return_difference = primary_return - comparison_return
 
-                        if round(primary_return,2) > round(comparison_return,2):
-                            outperformer = user_input
-                        elif round(comparison_return,2) > round(primary_return,2):
-                            outperformer = comparison_ticker
-                        else:
-                            outperformer = None
+                if round(primary_return,2) > round(comparison_return,2):
+                    outperformer = user_input
+                elif round(comparison_return,2) > round(primary_return,2):
+                    outperformer = comparison_ticker
+                else:
+                    outperformer = None
 
-                        col9,col10,col11 = st.columns(3)
+                col9,col10,col11 = st.columns(3)
 
-                        col9.metric(f"{user_input} Return", f"{primary_return:.2f}%")
-                        col10.metric(f"{comparison_ticker} Return", f"{comparison_return:.2f}%")
+                col9.metric(f"{user_input} Return", f"{primary_return:.2f}%")
+                col10.metric(f"{comparison_ticker} Return", f"{comparison_return:.2f}%")
 
-                        if outperformer is None:
-                            col11.metric("Outperformance", "Tie")
-                        else:
-                             col11.metric("Outperformance", f"{outperformer} +{abs(return_difference):.2f}pp")
+                if outperformer is None:
+                    col11.metric("Outperformance", "Tie")
+                else:
+                    col11.metric("Outperformance", f"{outperformer} +{abs(return_difference):.2f}pp")
 
-                        normalised_primary = normalise_prices(data)
-                        normalised_comparison = normalise_prices(data2)
+                normalised_primary = normalise_prices(data)
+                normalised_comparison = normalise_prices(data2)
         
-                        comparison_fig = create_comparison_chart(data.index, data2.index, normalised_primary, normalised_comparison,
+                comparison_fig = create_comparison_chart(data.index, data2.index, normalised_primary, normalised_comparison,
                                                 user_input, comparison_ticker, selected_period)
-                        st.plotly_chart(comparison_fig, use_container_width=True)
-                    else:
-                        st.error(f"No data found for {comparison_ticker}. Please enter a valid stock ticker.")
+                st.plotly_chart(comparison_fig, use_container_width=True)
+            else:
+                st.error(f"No data found for {comparison_ticker}. Please enter a valid stock ticker.")
 
         st.subheader("Trading Activity")
 
