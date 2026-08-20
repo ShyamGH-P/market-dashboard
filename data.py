@@ -1,11 +1,18 @@
 import yfinance as yf
 
 def get_stock_data(ticker_symbol, time_range):
-    ticker = yf.Ticker(ticker_symbol)
+    try:
+        ticker = yf.Ticker(ticker_symbol)
 
-    data = ticker.history(period = time_range)
-    data = data.dropna(subset = ["Close"]).copy()
+        data = ticker.history(period = time_range)
+        data = data.dropna(subset = ["Close"]).copy()
 
-    currency = ticker.fast_info["currency"]
+        if data.empty:
+            return data, None, "invalid_ticker"
 
-    return data, currency
+        currency = ticker.fast_info["currency"]
+
+        return data, currency, None
+
+    except Exception:
+        return None, None, "retrieval_error"

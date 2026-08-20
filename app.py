@@ -20,9 +20,15 @@ comparison_ticker = st.text_input("Compare against (optional):", "").strip().upp
 
 
 if user_input:
-    data,currency = get_stock_data(user_input, time_range)
+    data, currency, error = get_stock_data(user_input, time_range)
 
-    if not data.empty:
+    if error == "retrieval_error":
+        st.error("Check the ticker symbol and your connection, then try again.")
+
+    elif error == "invalid_ticker":
+        st.error(f"No data found for {user_input}. Please enter a valid stock ticker.")
+
+    else:
         currency_display = "pence" if currency == "GBp" else currency
 
         data["MA20"] = data["Close"].rolling(window=20).mean() 
@@ -56,9 +62,15 @@ if user_input:
         st.plotly_chart(fig, use_container_width=True)
 
         if comparison_ticker:
-            data2,_ = get_stock_data(comparison_ticker, time_range)
+            data2, _, error2 = get_stock_data(comparison_ticker, time_range)
 
-            if not data2.empty:
+            if error2 == "retrieval_error":
+                st.error("Check the ticker symbol and your connection, then try again.")
+
+            elif error2 == "invalid_ticker":
+                st.error(f"No data found for {comparison_ticker}. Please enter a valid stock ticker.")
+
+            else:
                 st.subheader(f"Performance Comparison between {user_input} and {comparison_ticker}")
 
                 primary_return = calculate_period_return(data)
@@ -66,9 +78,9 @@ if user_input:
 
                 return_difference = primary_return - comparison_return
 
-                if round(primary_return,2) > round(comparison_return,2):
+                if round(primary_return, 2) > round(comparison_return, 2):
                     outperformer = user_input
-                elif round(comparison_return,2) > round(primary_return,2):
+                elif round(comparison_return, 2) > round(primary_return, 2):
                     outperformer = comparison_ticker
                 else:
                     outperformer = None
@@ -89,8 +101,7 @@ if user_input:
                 comparison_fig = create_comparison_chart(data.index, data2.index, normalised_primary, normalised_comparison,
                                                 user_input, comparison_ticker, selected_period)
                 st.plotly_chart(comparison_fig, use_container_width=True)
-            else:
-                st.error(f"No data found for {comparison_ticker}. Please enter a valid stock ticker.")
+            
 
         st.subheader("Trading Activity")
 
@@ -105,5 +116,3 @@ if user_input:
         st.plotly_chart(fig2, use_container_width=True)
 
         st.dataframe(data)
-    else:
-        st.error(f"No data found for {user_input}. Please enter a valid stock ticker.")
