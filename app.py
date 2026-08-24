@@ -5,7 +5,8 @@ from charts import create_volume_chart, create_price_chart, create_comparison_ch
 from data import get_stock_data
 
 st.title("Financial Market Analytics Dashboard")
-st.write("Market data and analysis will appear here.")
+st.write("Analyse key stock metrics across different time periods " \
+"of your choice, explore underlying market data and compare the performance of two stocks.")
 
 user_input = st.text_input("Please enter a stock ticker (e.g. AAPL):").strip().upper()
 period_options = {
@@ -55,7 +56,8 @@ if user_input:
         col2.metric(f"{selected_period} high", period_high_display)
         col3.metric(f"{selected_period} low", period_low_display)
         col4.metric(f"{selected_period} return", f"{period_return:.2f}%")
-        col5.metric("Annualised volatility", f"{annualised_volatility*100:.2f}%")
+        col5.metric("Annualised volatility", f"{annualised_volatility * 100:.2f}%",
+        help="Annualised estimate of the variability in daily returns. Higher values indicate greater price variability.")
 
         fig = create_price_chart(data, user_input, selected_period, currency_display)
 
@@ -109,10 +111,13 @@ if user_input:
 
         col6.metric("Latest Volume",f"{latest_volume/1_000_000:.2f}M")
         col7.metric("Average Daily Volume",f"{average_volume/1_000_000:.2f}M")
-        col8.metric("Relative Volume",f"{volume_ratio:.2f}x")
+        col8.metric("Relative Volume",f"{volume_ratio:.2f}x",
+        help="Relative volume compares the latest trading volume with the average daily trading volume over the selected period. " \
+        "Above 1.0x indicates higher-than-average volume, while below 1.0x indicates lower-than-average volume.")
 
         fig2 = create_volume_chart(data, user_input, selected_period)
 
         st.plotly_chart(fig2, use_container_width=True)
 
-        st.dataframe(data)
+        with st.expander("View The Raw Market Data"):
+            st.dataframe(data)
