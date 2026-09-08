@@ -4,6 +4,9 @@ Financial Market Analytics Dashboard simplifies the process of researching and a
 
 The application retrieves historical market data using the Python `yfinance` library and allows users to analyse metrics such as closing prices, returns, volatility, and trading volume across different time periods. Users can also compare the performance of two stocks to evaluate how they have performed relative to each other.
 
+## Live Demo
+[Launch the Financial Market Analytics Dashboard](https://financial-market-analytics.streamlit.app/)
+
 ## Features
 
 - Analyse key stock metrics including latest close, period high and low, period return, and annualised volatility.
